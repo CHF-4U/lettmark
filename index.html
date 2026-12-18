@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Narly Properties</title>
+<title>Lettmark</title>
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0a0a0a" media="(prefers-color-scheme: dark)">
 <link rel="manifest" href="manifest.webmanifest">
@@ -308,7 +308,7 @@ body.locked .tabbar,body.locked .fab,body.locked #palette{display:none!important
 <body>
 <header class="topbar">
   <button id="menuBtn" aria-label="Menu"><svg class="ic" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
-  <a class="brand" href="#/dashboard"><img src="icon.svg" alt=""><span><b>Narly</b> <i>Properties</i></span></a>
+  <a class="brand" href="#/dashboard"><img src="icon.svg" alt=""><span><b>Lett</b><i>mark</i></span></a>
   <button class="search-btn" data-act="palette" aria-label="Search or jump to"><svg class="ic" viewBox="0 0 24 24"><path d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4"/></svg><span>Search or jump to…</span><kbd id="kbdHint">Ctrl K</kbd></button>
   <button id="newBtn" class="primary" data-act="quickAdd"><svg class="ic" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>New</button>
   <button id="themeBtn" data-act="theme" aria-label="Change theme"></button>
@@ -760,7 +760,7 @@ function askPassword(title, text = '') {
 function showLogin(auth) {
   document.body.classList.add('locked');
   $('#login').innerHTML = `<button type="button" class="login-theme" data-act="theme" aria-label="Change theme"></button><form class="login-card" id="loginForm" autocomplete="on">
-    <img src="icon.svg" alt="" width="64" height="64"><h2>Narly Properties</h2>
+    <img src="icon.svg" alt="" width="64" height="64"><h2>Lettmark</h2>
     <p class="muted">Sign in to open your records on this device.</p>
     <label class="field"><span>Username</span><input name="user" autocomplete="username" value="${esc(auth.user || '')}"${auth.user ? ' readonly' : ''}></label>
     <label class="field"><span>Password</span><input type="password" name="pw" required autocomplete="current-password" autofocus></label>
@@ -1158,7 +1158,7 @@ function pageDashboard() {
   const upcoming = all('viewings').filter(v => v.when && v.when >= now.slice(0, 10) && v.status === 'Booked').sort((a, b) => a.when.localeCompare(b.when));
   const monthlyRoll = sum(live, t => (Number(t.rent) || 0) * (PER_YEAR[t.frequency] || 12) / 12);
   const name = DB.data.settings.landlordName;
-  if (!props.length) return `<div class="card welcome"><img src="icon.svg" alt=""><h2>Welcome${name ? ', ' + esc(name) : ''} to Narly</h2><p class="muted">Everything for your rentals in one simple place.</p><ol><li>Add your first property.</li><li>Record its certificates (Gas, EICR, EPC, alarms, insurance…) with the PDF attached.</li><li>Add tenants and create a tenancy – then work through the move-in checklist.</li><li>Make a backup from <a href="#/settings">Backup & settings</a> regularly.</li></ol>
+  if (!props.length) return `<div class="card welcome"><img src="icon.svg" alt=""><h2>Welcome${name ? ', ' + esc(name) : ''} to Lettmark</h2><p class="muted">Everything for your rentals in one simple place.</p><ol><li>Add your first property.</li><li>Record its certificates (Gas, EICR, EPC, alarms, insurance…) with the PDF attached.</li><li>Add tenants and create a tenancy – then work through the move-in checklist.</li><li>Make a backup from <a href="#/settings">Backup & settings</a> regularly.</li></ol>
     <p>${addBtn('properties', null, '+ Add your first property')} <button data-act="demo">Load example data to explore</button></p>
     <p class="muted small">Your data stays in this browser on this device. Nothing is sent anywhere.</p></div>`;
   const rm = rentThisMonth(), soon = eventsBetween(todayStr(), addDays(todayStr(), 14));
@@ -1407,12 +1407,12 @@ async function backup() {
     const {iv, ct} = await Crypt.enc(DB.key, new TextEncoder().encode(out));
     out = JSON.stringify({app:'landlord-desk', version:1, exported, encrypted:true, salt:u8ToB64(auth.salt), iter:auth.iter, iv:u8ToB64(iv), ct:u8ToB64(ct)});
   }
-  download(`narly-properties-backup-${todayStr()}.json`, out, 'application/json');
+  download(`lettmark-backup-${todayStr()}.json`, out, 'application/json');
   DB.data.settings.lastBackup = todayStr(); await DB.save('settings'); route();
 }
 async function restore(file) {
   let j; try { j = JSON.parse(await file.text()); } catch { return alert('That file is not a valid backup.'); }
-  if (j.app !== 'landlord-desk' || !(j.data || j.encrypted)) return alert('That file is not a Narly Properties backup.');
+  if (j.app !== 'landlord-desk' || !(j.data || j.encrypted)) return alert('That file is not a Lettmark backup.');
   if (j.encrypted) {
     const pw = await askPassword('Password-protected backup', 'Enter the password that was in use when this backup was made.'); if (pw == null) return;
     try { const key = await Crypt.derive(pw, b64ToU8(j.salt), j.iter);
@@ -1450,7 +1450,7 @@ function exportICS() {
     `DTSTART;VALUE=DATE:${x.date.replace(/-/g, '')}`, `DTEND;VALUE=DATE:${addDays(x.date, 1).replace(/-/g, '')}`, `SUMMARY:${e(x.title)}`, `DESCRIPTION:${e(x.desc)}`,
     'BEGIN:VALARM', 'TRIGGER:-P30D', 'ACTION:DISPLAY', `DESCRIPTION:${e(x.title)}`, 'END:VALARM', 'BEGIN:VALARM', 'TRIGGER:-P7D', 'ACTION:DISPLAY', `DESCRIPTION:${e(x.title)}`, 'END:VALARM', 'END:VEVENT'].join('\r\n'));
   if (!ev.length) return alert('No dated items to export yet.');
-  download('narly-properties-reminders.ics', ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Narly Properties//EN', 'CALSCALE:GREGORIAN', ...body, 'END:VCALENDAR'].join('\r\n'), 'text/calendar');
+  download('lettmark-reminders.ics', ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Lettmark//EN', 'CALSCALE:GREGORIAN', ...body, 'END:VCALENDAR'].join('\r\n'), 'text/calendar');
   toast(`${ev.length} reminders exported`);
 }
 async function loadDemo() {

@@ -1,8 +1,8 @@
-# Narly Properties
+# Lettmark
 
 A free, offline property management app for UK landlords. Everything runs in your web browser and nothing is sent to a server.
 
-**Open the app: https://chf-4u.github.io/narly-properties/**
+**Open the app: https://chf-4u.github.io/lettmark/**
 
 ## What it records
 

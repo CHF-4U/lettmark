@@ -1,6 +1,6 @@
 {
-  "name": "Narly Properties",
-  "short_name": "Narly",
+  "name": "Lettmark",
+  "short_name": "Lettmark",
   "description": "Free offline property management for UK landlords",
   "start_url": "./index.html",
   "scope": "./",
