@@ -186,12 +186,131 @@ body.locked .topbar,body.locked .layout{display:none}
 }
 @media print{.topbar,nav,button,.filter,.tabs{display:none!important}main{padding:0}.card{break-inside:avoid;border-color:#ccc}}
 </style>
+<style>
+/* ---------- motion ---------- */
+@keyframes fadeUp{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@keyframes pop{from{opacity:0;transform:translateY(14px) scale(.985)}to{opacity:1;transform:none}}
+#main>*{animation:fadeUp .22s ease both}
+.mbox{animation:pop .2s ease}
+@media (prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}}
+/* ---------- top bar: search button + new ---------- */
+.search-btn{margin-left:auto;max-width:340px;width:100%;justify-content:flex-start;color:var(--muted);background:var(--bg);border-color:var(--line);font-weight:400}
+.search-btn:hover{color:var(--text)}
+.search-btn kbd{margin-left:auto;font:inherit;font-size:12px;border:1px solid var(--line2);border-radius:6px;padding:0 6px;color:var(--muted)}
+/* ---------- command palette ---------- */
+#palette{position:fixed;inset:0;z-index:70;background:rgba(0,0,0,.35);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);display:flex;justify-content:center;align-items:flex-start;padding:12vh 12px 12px}
+.pal{width:100%;max-width:620px;background:var(--panel);border:1px solid var(--line);border-radius:18px;box-shadow:0 24px 80px rgba(0,0,0,.3);overflow:hidden;animation:pop .16s ease}
+.pal input{width:100%;border:0;border-bottom:1px solid var(--line);padding:18px 20px;font:inherit;font-size:17px;background:transparent;color:var(--text);outline:none}
+.pal ul{list-style:none;margin:0;padding:6px;max-height:min(440px,60vh);overflow-y:auto}
+.pal li{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:10px;cursor:pointer;font-size:14px}
+.pal li span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pal li small{margin-left:auto;color:var(--muted);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:45%}
+.pal li.sel{background:var(--ink);color:var(--onink)} .pal li.sel small{color:inherit;opacity:.7}
+.pal li.grp{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);padding:10px 12px 4px;cursor:default}
+.pal-foot{border-top:1px solid var(--line);padding:8px 14px;font-size:12px;color:var(--muted);display:flex;gap:14px}
+/* ---------- property cards ---------- */
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}
+.pcard{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;text-decoration:none;color:var(--text);display:flex;flex-direction:column;transition:transform .15s,box-shadow .15s,border-color .15s}
+.pcard:hover{transform:translateY(-2px);box-shadow:0 12px 32px rgba(0,0,0,.08);border-color:var(--line2)}
+.cover{aspect-ratio:16/10;background:var(--hover);position:relative;display:flex;align-items:center;justify-content:center;color:var(--muted);overflow:hidden}
+.cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.cover .ph{font-size:38px;font-weight:700;letter-spacing:-.04em;opacity:.3}
+.cover>.b{position:absolute;top:10px;left:10px;box-shadow:0 2px 8px rgba(0,0,0,.12)}
+.pbody{padding:14px 16px 16px;display:flex;flex-direction:column;gap:4px;flex:1}
+.pbody h3{margin:0;font-size:17px;font-weight:650}
+.pbody .addr{color:var(--muted);font-size:13px}
+.pbody .who{font-size:13px;display:flex;gap:6px;align-items:center;margin-top:4px}
+.pbody .who .ic{width:15px;height:15px;color:var(--muted)}
+.pmeta{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:auto;padding-top:12px;font-size:14px}
+.pmeta b{font-size:18px;letter-spacing:-.02em}
+.hero{width:100%;max-height:320px;object-fit:cover;border-radius:var(--r);margin-bottom:18px;display:block;border:1px solid var(--line)}
+/* ---------- chart ---------- */
+.chart{position:relative}
+.chart svg{width:100%;height:auto;display:block;overflow:visible}
+.chart .bar-in{fill:var(--ink)} .chart .bar-out{fill:var(--muted)}
+.chart .band{fill:transparent} .chart .col:hover .band,.chart .col.on .band{fill:var(--hover)}
+.chart .hit{fill:transparent}
+.chart .axis{stroke:var(--line2);stroke-width:1}
+.chart text{fill:var(--muted);font-size:11px;font-family:inherit}
+.legend{display:flex;gap:16px;font-size:13px;color:var(--muted);margin-top:10px;flex-wrap:wrap}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.ctip{position:absolute;top:0;pointer-events:none;background:var(--ink);color:var(--onink);font-size:12px;line-height:1.5;padding:8px 11px;border-radius:10px;white-space:nowrap;transform:translate(-50%,-70%);opacity:0;transition:opacity .1s;z-index:5}
+.ctip.on{opacity:1}
+.meter{height:10px;background:var(--line);border-radius:10px;overflow:hidden;margin:8px 0 18px}
+.meter i{display:block;height:100%;background:var(--ink);border-radius:10px}
+.agenda{list-style:none;margin:0;padding:0}
+.agenda li{display:flex;gap:12px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
+.agenda li:last-child{border:0}
+.agenda .d{width:42px;text-align:center;flex-shrink:0;line-height:1.1}
+.agenda .d b{display:block;font-size:18px;font-weight:700} .agenda .d span{font-size:11px;color:var(--muted);text-transform:uppercase}
+.agenda .ic{color:var(--muted)}
+.agenda a{color:var(--text);text-decoration:none} .agenda a:hover{text-decoration:underline}
+.agenda .late .d b{color:var(--bad)}
+/* ---------- calendar ---------- */
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border:1px solid var(--line);border-radius:var(--r);overflow:hidden;background:var(--panel)}
+.cal .dow{padding:8px 10px;font-size:12px;color:var(--muted);border-bottom:1px solid var(--line);font-weight:500}
+.cal .day{min-height:110px;padding:6px 6px 8px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:3px;min-width:0}
+.cal .day:nth-child(7n){border-right:0}
+.cal .day.out{background:var(--bg)} .cal .day.out .num{color:var(--muted)}
+.cal .num{font-size:13px;font-weight:500;width:26px;height:26px;display:flex;align-items:center;justify-content:center;border-radius:50%;flex-shrink:0}
+.cal .today .num{background:var(--ink);color:var(--onink)}
+.ev{display:flex;align-items:center;gap:5px;font-size:12px;padding:2px 6px;border-radius:6px;background:var(--hover);color:var(--text);text-decoration:none;white-space:nowrap;overflow:hidden;min-width:0}
+.ev .ic{width:13px;height:13px;flex-shrink:0;vertical-align:0}
+.ev span{overflow:hidden;text-overflow:ellipsis}
+.ev.late{background:var(--badbg);color:var(--bad)}
+.ev:hover{outline:1px solid var(--line2)}
+.more{font-size:11px;color:var(--muted);padding-left:6px}
+/* ---------- wizard ---------- */
+.steps{display:flex;gap:6px;margin:6px 0 18px}
+.steps i{flex:1;height:4px;border-radius:4px;background:var(--line);transition:background .2s}
+.steps i.on{background:var(--ink)}
+.pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
+.pick label{border:1px solid var(--line2);border-radius:12px;padding:12px 14px;cursor:pointer;display:flex;flex-direction:column;align-items:flex-start;gap:4px;font-size:14px;position:relative;transition:border-color .12s}
+.pick label:hover{border-color:var(--ink)}
+.pick label:has(input:checked){border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
+.pick input{position:absolute;opacity:0;pointer-events:none}
+.pick small{color:var(--muted)}
+.checks a{color:var(--muted);text-decoration:none;font-size:16px;line-height:1}
+/* ---------- quick add ---------- */
+.qgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.qgrid button{flex-direction:column;align-items:flex-start;gap:10px;border-radius:14px;padding:14px;white-space:normal;text-align:left;border-color:var(--line)}
+.qgrid button .ic{width:22px;height:22px}
+.qgrid button.feature{grid-column:1/-1;flex-direction:row;align-items:center;gap:14px;background:var(--ink);color:var(--onink);border-color:var(--ink)}
+.qgrid button.feature small{opacity:.75;font-weight:400}
+.attbtns{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+/* ---------- toast with undo ---------- */
+#toast{display:flex;align-items:center;gap:4px;max-width:calc(100vw - 32px)}
+#toast.act{pointer-events:auto}
+#toast button{background:none;border:0;color:inherit;text-decoration:underline;padding:0 0 0 12px;font-weight:700;border-radius:0}
+/* ---------- phone tab bar & + button ---------- */
+.tabbar,.fab{display:none}
+body.locked .tabbar,body.locked .fab,body.locked #palette{display:none!important}
+@media (max-width:860px){
+ .tabbar{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;bottom:0;left:0;right:0;z-index:25;background:color-mix(in srgb,var(--panel) 92%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+ .tabbar a{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;font-weight:500;color:var(--muted);text-decoration:none;padding:4px 0}
+ .tabbar a.on{color:var(--text)}
+ .tabbar .ic{width:22px;height:22px}
+ .fab{display:flex;position:fixed;right:18px;bottom:calc(78px + env(safe-area-inset-bottom));z-index:26;width:56px;height:56px;border-radius:50%;background:var(--ink);color:var(--onink);border:0;align-items:center;justify-content:center;box-shadow:0 10px 28px rgba(0,0,0,.28);padding:0}
+ .fab:hover{background:var(--ink)}
+ .fab .ic{width:26px;height:26px}
+ main{padding-bottom:150px}
+ nav{bottom:calc(64px + env(safe-area-inset-bottom))}
+ #newBtn,.search-btn kbd{display:none}
+ .cal .day{min-height:62px;padding:4px 3px}
+ .cal .ev{padding:3px;justify-content:center}
+ .cal .ev span,.cal .more{display:none}
+ .cal .dow{padding:6px 4px;text-align:center}
+ #palette{padding:10px}
+ #toast{bottom:calc(150px + env(safe-area-inset-bottom))}
+}
+</style>
 </head>
 <body>
 <header class="topbar">
   <button id="menuBtn" aria-label="Menu"><svg class="ic" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
   <a class="brand" href="#/dashboard"><img src="icon.svg" alt=""><span><b>Narly</b> <i>Properties</i></span></a>
-  <label class="search"><svg class="ic" viewBox="0 0 24 24"><path d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4"/></svg><input id="globalSearch" type="search" placeholder="Search everything" aria-label="Search"></label>
+  <button class="search-btn" data-act="palette" aria-label="Search or jump to"><svg class="ic" viewBox="0 0 24 24"><path d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4"/></svg><span>Search or jump to…</span><kbd id="kbdHint">Ctrl K</kbd></button>
+  <button id="newBtn" class="primary" data-act="quickAdd"><svg class="ic" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>New</button>
   <button id="themeBtn" data-act="theme" aria-label="Change theme"></button>
   <button id="lockBtn" class="hidden" title="Lock now"><svg class="ic" viewBox="0 0 24 24"><path d="M6 11h12v10H6zM8.5 11V7.5a3.5 3.5 0 0 1 7 0V11"/></svg><span>Lock</span></button>
 </header>
@@ -199,6 +318,8 @@ body.locked .topbar,body.locked .layout{display:none}
   <nav id="nav"></nav>
   <main id="main"><p class="muted">Loading…</p></main>
 </div>
+<div class="tabbar" id="tabbar" role="navigation" aria-label="Main"></div>
+<button class="fab" data-act="quickAdd" aria-label="Add new"><svg class="ic" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
 <div id="login"></div>
 <div id="modal" class="modal hidden"><div class="mbox" id="mbox"></div></div>
 <div id="toast"></div>
@@ -220,7 +341,14 @@ const fmtDT = s => s ? new Date(s).toLocaleString('en-GB', {weekday:'short', day
 const money = n => '£' + (Number(n) || 0).toLocaleString('en-GB', {minimumFractionDigits:2, maximumFractionDigits:2});
 const badge = (t, k = 'muted') => `<span class="b b-${k}">${esc(t)}</span>`;
 const sum = (arr, f) => arr.reduce((a, x) => a + (Number(f(x)) || 0), 0);
-function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove('show'), 2200); }
+// Toast message; pass `undo` (a function) to show an Undo button for a few seconds
+function toast(msg, undo, ms) {
+  const t = $('#toast'); clearTimeout(toast.h);
+  t.innerHTML = `<span>${esc(msg)}</span>` + (undo ? '<button type="button">Undo</button>' : '');
+  t.classList.toggle('act', !!undo); t.classList.add('show');
+  if (undo) t.querySelector('button').onclick = () => { clearTimeout(toast.h); t.classList.remove('show', 'act'); undo(); };
+  toast.h = setTimeout(() => t.classList.remove('show', 'act'), ms || (undo ? 6500 : 2400));
+}
 function download(name, content, type) { const b = content instanceof Blob ? content : new Blob([content], {type}); const u = URL.createObjectURL(b); const a = document.createElement('a'); a.href = u; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 5000); }
 const fmtSize = n => n > 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.ceil(n / 1024) + ' KB';
 
@@ -243,7 +371,11 @@ const ICONS = {
   calendar:'M4 5h16v16H4zM4 10h16M8 3v4M16 3v4',
   download:'M12 4v11M7 10l5 5 5-5M5 20h14', upload:'M12 20V9M7 14l5-5 5 5M5 4h14',
   clip:'M20 11.5 12 19.5a5 5 0 0 1-7-7l8.5-8.5a3.3 3.3 0 0 1 4.7 4.7L9.7 17.2a1.7 1.7 0 0 1-2.4-2.4L15 7',
-  lock:'M6 11h12v10H6zM8.5 11V7.5a3.5 3.5 0 0 1 7 0V11', alert:'M12 4 2.5 20h19zM12 10v4.5M12 17.3v.2', check:'M5 12.5l4.5 4.5L19 7',
+  lock:'M6 11h12v10H6zM8.5 11V7.5a3.5 3.5 0 0 1 7 0V11',
+  plus:'M12 5v14M5 12h14', camera:'M4 8h3l2-3h6l2 3h3v11H4zM12 10a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7z',
+  image:'M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M15 9h.01', key:'M15 3.5a5.5 5.5 0 1 1-5.2 7.3L3.5 17v3.5H7v-2h2v-2h2l1.2-1.2A5.5 5.5 0 0 1 15 3.5zM16.5 7.5h.01',
+  chevL:'M15 5l-7 7 7 7', chevR:'M9 5l7 7-7 7',
+  more:'M5 11a1 1 0 1 0 0 2 1 1 0 0 0 0-2zM12 11a1 1 0 1 0 0 2 1 1 0 0 0 0-2zM19 11a1 1 0 1 0 0 2 1 1 0 0 0 0-2z', alert:'M12 4 2.5 20h19zM12 10v4.5M12 17.3v.2', check:'M5 12.5l4.5 4.5L19 7',
   sun:'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2.5v2M12 19.5v2M4.6 4.6 6 6M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4',
   moon:'M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z',
   auto:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 3v18',
@@ -960,12 +1092,12 @@ function openForm(entity, rec = {}, opts = {}) {
     <div class="grid">${renderFields(entity, r)}</div>
     <div class="attach"><h3>Attachments (certificates, photos, signed agreements, receipts…)</h3>
       <div id="attList">${isNew ? '' : filesListHTML(owner)}</div>
-      <input type="file" id="attInput" multiple><div id="attPending" class="small muted"></div></div>
+      <div class="attbtns"><label class="btn sm">${ico('clip')}Choose files<input type="file" id="attInput" multiple hidden></label><label class="btn sm">${ico('camera')}Take photo<input type="file" id="camInput" accept="image/*" capture="environment" hidden></label></div><div id="attPending" class="small muted"></div></div>
     <div class="mfoot">${isNew ? '' : '<button type="button" class="danger" id="delBtn">Delete</button>'}${actions}<span class="sp"></span>
       <button type="button" data-act="closeModal">Cancel</button><button type="submit" class="primary">Save</button></div></form>`);
   const form = $('#recForm');
   form.addEventListener('change', e => { if (S.onChange) S.onChange(form, e.target.name); });
-  $('#attInput').onchange = e => { pendingFiles.push(...e.target.files); $('#attPending').textContent = 'Will be attached on save: ' + pendingFiles.map(f => f.name).join(', '); e.target.value = ''; };
+  $('#attInput').onchange = $('#camInput').onchange = e => { pendingFiles.push(...e.target.files); $('#attPending').textContent = 'Will be attached on save: ' + pendingFiles.map(f => f.name).join(', '); e.target.value = ''; };
   (S.formActions || []).forEach((a, i) => { const b = $('#fa' + i); if (b) b.onclick = () => a.run(readForm(entity, form, r)); });
   form.onsubmit = async e => {
     e.preventDefault(); if (!form.reportValidity()) return;
@@ -977,16 +1109,15 @@ function openForm(entity, rec = {}, opts = {}) {
   };
   if (!isNew) $('#delBtn').onclick = async () => {
     const refs = referencesTo(entity, r.id);
-    if (refs.length) return alert(`This ${S.one.toLowerCase()} is still used by: ${refs.join(', ')}.\nDelete or change those first.`);
-    if (!confirm(`Delete this ${S.one.toLowerCase()} and its attachments? This cannot be undone.`)) return;
-    await removeRec(entity, r.id); closeModal(); toast('Deleted');
+    if (refs.length) return toast(`Can't delete yet – still used by ${refs.join(', ')}. Change those first.`, null, 5000);
+    closeModal(); await softDelete(entity, r.id);
     if (S.detail && location.hash.includes(r.id)) location.hash = '#/' + entity; else route();
   };
 }
 
 /* ================= Pages ================= */
 const NAV = [
-  ['Overview'], ['dashboard', 'Dashboard'],
+  ['Overview'], ['dashboard', 'Dashboard'], ['calendar', 'Calendar'],
   ['Portfolio'], ['properties', 'Properties'], ['compliance', 'Compliance'], ['utilities', 'Utilities & meters'],
   ['Letting'], ['viewings', 'Viewings'], ['tenants', 'Tenants'], ['tenancies', 'Tenancies'],
   ['Running'], ['inspections', 'Inspections'], ['maintenance', 'Repairs'], ['money', 'Money'], ['tasks', 'Tasks'], ['contacts', 'Contacts'], ['documents', 'Documents'],
@@ -996,9 +1127,9 @@ function renderNav(cur) {
   $('#nav').innerHTML = NAV.map(([k, l]) => l ? `<a href="#/${k}" class="${k === cur ? 'on' : ''}">${ico(k)}${l}</a>` : `<div class="grp">${k}</div>`).join('');
 }
 const addBtn = (entity, pre, label, cls = 'primary') => `<button class="${cls}" data-add="${entity}"${pre ? ` data-pre="${esc(JSON.stringify(pre))}"` : ''}>${esc(label || '+ Add ' + SCHEMAS[entity].one.toLowerCase())}</button>`;
-function pageList(entity, extra = '') {
+function pageList(entity, extra = '', btns = '') {
   const S = SCHEMAS[entity]; const rows = all(entity).slice().sort(S.sort || (() => 0));
-  return `<div class="phead"><h2>${esc(S.label)}</h2>${addBtn(entity)}</div>${extra}
+  return `<div class="phead"><h2>${esc(S.label)}</h2>${btns}${addBtn(entity)}</div>${extra}
     <div class="card">${rows.length > 5 ? '<input class="filter" data-filter placeholder="Filter this list…">' : ''}${table(entity, rows)}</div>`;
 }
 function section(title, entity, rows, pre, cols, empty) {
@@ -1030,8 +1161,10 @@ function pageDashboard() {
   if (!props.length) return `<div class="card welcome"><img src="icon.svg" alt=""><h2>Welcome${name ? ', ' + esc(name) : ''} to Narly</h2><p class="muted">Everything for your rentals in one simple place.</p><ol><li>Add your first property.</li><li>Record its certificates (Gas, EICR, EPC, alarms, insurance…) with the PDF attached.</li><li>Add tenants and create a tenancy – then work through the move-in checklist.</li><li>Make a backup from <a href="#/settings">Backup & settings</a> regularly.</li></ol>
     <p>${addBtn('properties', null, '+ Add your first property')} <button data-act="demo">Load example data to explore</button></p>
     <p class="muted small">Your data stays in this browser on this device. Nothing is sent anywhere.</p></div>`;
-  return `<div class="phead"><h2>Dashboard${name ? ` <span class="muted" style="font-size:15px;font-weight:400">· ${esc(name)}</span>` : ''}</h2>
-      ${addBtn('viewings', null, '+ Viewing', '')} ${addBtn('maintenance', null, '+ Repair', '')} ${addBtn('payments', null, '+ Rent received')}</div>
+  const rm = rentThisMonth(), soon = eventsBetween(todayStr(), addDays(todayStr(), 14));
+  const hello = (h => h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening')(new Date().getHours());
+  return `<div class="phead"><h2>${hello}${name ? ', ' + esc(name.split(' ')[0]) : ''}</h2>
+      <button data-act="wizard">${ico('key')}Let a property</button> ${addBtn('payments', {date:todayStr()}, '+ Rent received')}</div>
     <div class="stats">
       <a class="stat" href="#/properties"><b>${props.length}</b><span>Properties</span></a>
       <a class="stat" href="#/tenancies"><b>${live.length}</b><span>Let now · ${props.length - props.filter(p => liveTenancy(p.id)).length} empty</span></a>
@@ -1039,6 +1172,13 @@ function pageDashboard() {
       <a class="stat" href="#/money"><b style="color:${arrears > 0 ? 'var(--bad)' : 'inherit'}">${money(arrears).replace(/\.\d\d$/, '')}</b><span>Arrears</span></a>
       <a class="stat" href="#/maintenance"><b>${all('maintenance').filter(isOpenRepair).length}</b><span>Open repairs</span></a>
       <a class="stat" href="#/compliance"><b style="color:${alerts.some(a => a.k === 'bad') ? 'var(--bad)' : 'inherit'}">${alerts.filter(a => a.k === 'bad').length}</b><span>Need action now</span></a>
+    </div>
+    <div class="cols2">
+      <div class="card"><div class="chead"><h3>Money · last 12 months</h3><a class="btn sm" href="#/money">Details</a></div>
+        <div class="small muted">Rent collected in ${esc(new Date().toLocaleDateString('en-GB', {month:'long'}))}: <b style="color:var(--text)">${money(rm.got).replace(/\.00$/, '')}</b> of ${money(rm.due).replace(/\.00$/, '')} due</div>
+        <div class="meter" role="img" aria-label="Rent collected this month"><i style="width:${rm.due ? Math.min(100, rm.got / rm.due * 100) : 0}%"></i></div>
+        ${cashflowHTML()}</div>
+      <div class="card"><div class="chead"><h3>Coming up · next 14 days</h3><a class="btn sm" href="#/calendar">${ico('calendar')}Calendar</a></div>${soon.length ? agendaHTML(soon.slice(0, 8)) : '<p class="empty">Nothing in the next two weeks.</p>'}</div>
     </div>
     <div class="card"><div class="chead"><h3>Needs attention</h3><button class="sm" data-act="ics">${ico('calendar')}Add to calendar</button></div>${alertsHTML(alerts, 25)}</div>
     <div class="card"><div class="chead"><h3>Compliance at a glance</h3></div>${complianceMatrix(props)}</div>
@@ -1055,7 +1195,8 @@ function pageProperty(id) {
   const recorded = [...new Set(by('certificates').map(c => c.certType))];
   const types = [...coreTypes(p), ...CERT_TYPES.filter(c => !c.core && recorded.includes(c.v))];
   const files = filesFor('properties:' + id);
-  return `<div class="phead"><h2>${esc(p.name)} ${occBadge(p)}</h2><button data-act="edit" data-e="properties" data-id="${id}">Edit details</button><button data-act="print">Print</button></div>
+  return `<div class="phead"><h2>${esc(p.name)} ${occBadge(p)}</h2>${liveTenancy(id) ? '' : `<button data-act="wizard" data-prop="${id}">${ico('key')}Let this property</button>`}<label class="btn">${ico('image')}${coverOf(id) ? 'Change photo' : 'Add photo'}<input type="file" accept="image/*" hidden data-act-change="cover" data-owner="properties:${id}"></label><button data-act="edit" data-e="properties" data-id="${id}">Edit details</button><button data-act="print">Print</button></div>
+    ${coverOf(id) ? `<img class="hero" data-cover="${coverOf(id).id}" alt="Photo of ${esc(p.name)}">` : ''}
     <div class="card"><p style="margin-top:0"><b>${esc(addr(p))}</b> <span class="muted">· ${esc(p.nation || '')}</span></p>
       ${kvHTML('properties', p, ['type','bedrooms','furnished','council','councilTaxBand','lender','mortgageRef','fixEnd','purchaseDate','purchasePrice','targetRent','keys','notes'])}
       ${files.length ? `<h4>Attachments</h4>${filesListHTML('properties:' + id)}` : ''}</div>
@@ -1226,8 +1367,8 @@ function pageSettings() {
     <p class="small muted" id="storageInfo"></p></div>`;
 }
 const PAGES = {
-  dashboard: pageDashboard, properties: () => pageList('properties'), property: pageProperty,
-  tenancies: () => pageList('tenancies'), tenancy: pageTenancy, tenants: () => pageList('tenants'),
+  dashboard: pageDashboard, properties: pageProperties, property: pageProperty, calendar: pageCalendar,
+  tenancies: () => pageList('tenancies', '', `<button data-act="wizard">${ico('key')}Let a property</button>`), tenancy: pageTenancy, tenants: () => pageList('tenants'),
   viewings: () => pageList('viewings', '<div class="notice">Log every enquiry and viewing. When someone applies, open the viewing and click “Create tenant from this applicant”.</div>'),
   compliance: pageCompliance, inspections: () => pageList('inspections', '<div class="notice">Record check-ins, routine inspections, alarm tests and check-outs. Attach photos and the signed inventory.</div>'),
   maintenance: () => pageList('maintenance'), utilities: pageUtilities, money: pageMoney,
@@ -1239,10 +1380,12 @@ function route() {
   const fn = PAGES[view] || pageDashboard;
   const navKey = {property:'properties', tenancy:'tenancies'}[view] || view;
   renderNav(navKey);
+  $('#tabbar').innerHTML = [['dashboard', 'Home'], ['properties', 'Properties'], ['calendar', 'Calendar'], ['money', 'Money']].map(([k, l]) => `<a href="#/${k}" class="${navKey === k ? 'on' : ''}">${ico(k)}${l}</a>`).join('') + `<a href="#" data-act="more">${ico('more')}More</a>`;
   const y = scrollY;
   $('#main').innerHTML = fn(arg);
   if (route.last === location.hash) scrollTo(0, y); else scrollTo(0, 0);
   route.last = location.hash;
+  hydrateCovers();
   $('#nav').classList.remove('open');
   if (view === 'settings') loginSettingsHTML().then(h => { const el = $('#loginSettings'); if (el) el.innerHTML = h; });
   DB.get('kv', 'auth').then(a => { $('#lockBtn').classList.toggle('hidden', !(a && a.enabled)); });
@@ -1300,16 +1443,7 @@ function exportYearCSV(ty) {
   download(`tax-year-${ty}-${ty + 1}.csv`, csvOf(rows), 'text/csv');
 }
 function exportICS() {
-  const ev = [], add = (date, title, desc = '') => { if (date) ev.push({date, title, desc}); };
-  for (const p of all('properties')) {
-    for (const ct of CERT_TYPES) { const c = latestCert(p.id, ct.v); if (c && c.expiryDate) add(c.expiryDate, `${ct.l} expires – ${p.name}`, addr(p)); }
-    add(p.fixEnd, `Mortgage fixed rate ends – ${p.name}`);
-    const ins = all('inspections').filter(i => i.property === p.id && i.nextDue).sort((a, b) => b.date.localeCompare(a.date))[0];
-    if (ins) add(ins.nextDue, `Inspection due – ${p.name}`);
-  }
-  for (const t of all('tenancies').filter(t => t.status !== 'Ended')) { add(t.rentReviewDate, `Rent review – ${propName(t.property)}`); add(t.noticeExpiry, `Notice ends – ${propName(t.property)}`, tenantNames(t)); }
-  for (const tn of all('tenants')) add(tn.rtrExpiry, `Right to Rent follow-up check – ${SCHEMAS.tenants.title(tn)}`);
-  for (const t of all('tasks').filter(t => !t.done)) add(t.due, t.title, t.property ? propName(t.property) : '');
+  const ev = collectEvents().map(x => ({date:x.date, title:x.title, desc:x.desc || ''}));
   const e = s => String(s).replace(/[\\;,]/g, m => '\\' + m).replace(/\n/g, '\\n');
   const stamp = new Date().toISOString().replace(/[-:]/g, '').slice(0, 15) + 'Z';
   const body = ev.map((x, i) => ['BEGIN:VEVENT', `UID:ld-${i}-${x.date}-${x.title.length}@landlord-desk`, `DTSTAMP:${stamp}`,
@@ -1346,6 +1480,299 @@ async function loadDemo() {
   toast('Example data added'); location.hash = '#/dashboard'; route();
 }
 
+/* ================= Modern UI: undo, photos, charts, calendar, guided letting, quick search, quick add ================= */
+const ENT_ICON = {properties:'properties', viewings:'viewings', tenants:'tenants', tenancies:'tenancies', certificates:'compliance', maintenance:'maintenance', inspections:'inspections', expenses:'money', payments:'money', meterReadings:'utilities', utilities:'utilities', tasks:'tasks', contacts:'contacts'};
+
+/* --- delete with Undo (attachments are only really removed once the Undo window has passed) --- */
+async function softDelete(entity, id) {
+  const S = SCHEMAS[entity], rec = byId(entity, id), idx = all(entity).indexOf(rec), files = filesFor(entity + ':' + id).map(f => f.id);
+  DB.data[entity] = all(entity).filter(r => r.id !== id); await DB.save(entity);
+  let undone = false;
+  setTimeout(async () => { if (!undone) for (const f of files) await deleteFile(f); }, 7000);
+  toast(`${S.one} deleted`, async () => {
+    undone = true; DB.data[entity].splice(Math.max(0, idx), 0, rec); await DB.save(entity); toast(`${S.one} restored`);
+    if (S.detail) location.hash = `#/${S.detail}/${id}`; route();
+  });
+}
+async function cleanOrphanFiles() { // tidy attachments left behind if the app closed during an Undo window
+  for (const f of DB.data.filesIndex.slice()) { const [e, id] = f.owner.split(':'); if (SCHEMAS[e] && id && !byId(e, id)) await deleteFile(f.id); }
+}
+
+/* --- property photos --- */
+const coverURLs = new Map();
+const coverOf = pid => filesFor('properties:' + pid).filter(f => /^image\//.test(f.type)).pop();
+function coverHTML(p) {
+  const c = coverOf(p.id), ini = (p.name || '?').split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase();
+  return c ? `<img data-cover="${c.id}" alt="">` : `<span class="ph">${esc(ini)}</span>`;
+}
+async function hydrateCovers() {
+  for (const img of $$('img[data-cover]')) {
+    const id = img.dataset.cover;
+    if (!coverURLs.has(id)) { const b = await DB.fget(id); if (!b) continue; coverURLs.set(id, URL.createObjectURL(b)); }
+    img.src = coverURLs.get(id);
+  }
+}
+function pageProperties() {
+  const props = all('properties').slice().sort(SCHEMAS.properties.sort);
+  const card = p => {
+    const t = liveTenancy(p.id), per = t && (t.frequency || 'Monthly') === 'Monthly' ? 'month' : t ? t.frequency.toLowerCase() : '';
+    const rent = t ? `${money(t.rent).replace(/\.00$/, '')}<small class="muted" style="font-weight:400"> / ${esc(per)}</small>` : p.targetRent ? `<span class="muted small" style="font-weight:400">Target ${money(p.targetRent).replace(/\.00$/, '')}</span>` : '';
+    return `<a class="pcard" href="#/property/${p.id}"><div class="cover">${coverHTML(p)}${occBadge(p)}</div><div class="pbody"><h3>${esc(p.name)}</h3><div class="addr">${esc(addr(p))}</div>${t ? `<div class="who">${ico('tenants')}${esc(tenantNames(t))}</div>` : ''}<div class="pmeta"><b>${rent}</b>${complianceBadge(p)}</div></div></a>`;
+  };
+  return `<div class="phead"><h2>Properties</h2><button data-act="wizard">${ico('key')}Let a property</button>${addBtn('properties')}</div>
+    ${props.length > 6 ? '<input class="filter" data-cardfilter placeholder="Filter properties…">' : ''}
+    ${props.length ? `<div class="pgrid">${props.map(card).join('')}</div>` : '<div class="card"><p class="empty">No properties yet. Add your first one to get started.</p></div>'}
+    <p class="small muted" style="margin-top:14px">Tip: open a property and use <b>Add photo</b> to give it a cover picture.</p>`;
+}
+
+/* --- dates, agenda & calendar --- */
+const KIND_ICON = {cert:'compliance', mortgage:'money', inspection:'inspections', tenancy:'tenancies', tenant:'tenants', task:'tasks', viewing:'viewings', rent:'money'};
+function collectEvents() {
+  const ev = [], add = (date, title, link, kind, desc = '') => { if (date) ev.push({date:String(date).slice(0, 10), title, link, kind, desc}); };
+  for (const p of all('properties')) {
+    for (const ct of CERT_TYPES) { const c = latestCert(p.id, ct.v); if (c && c.expiryDate) add(c.expiryDate, `${ct.s || ct.l} expires – ${p.name}`, '#/property/' + p.id, 'cert', `${ct.l} · ${addr(p)}`); }
+    add(p.fixEnd, `Mortgage fix ends – ${p.name}`, '#/property/' + p.id, 'mortgage');
+    const ins = all('inspections').filter(i => i.property === p.id && i.nextDue).sort((a, b) => b.date.localeCompare(a.date))[0];
+    if (ins) add(ins.nextDue, `Inspection due – ${p.name}`, '#/property/' + p.id, 'inspection');
+  }
+  for (const t of all('tenancies').filter(t => t.status !== 'Ended')) {
+    add(t.rentReviewDate, `Rent review – ${propName(t.property)}`, '#/tenancy/' + t.id, 'tenancy');
+    add(t.noticeExpiry, `Notice ends – ${propName(t.property)}`, '#/tenancy/' + t.id, 'tenancy', tenantNames(t));
+    if (t.status === 'Pipeline') add(t.startDate, `Move-in – ${propName(t.property)}`, '#/tenancy/' + t.id, 'tenancy', tenantNames(t));
+  }
+  for (const tn of all('tenants')) add(tn.rtrExpiry, `Right to Rent re-check – ${SCHEMAS.tenants.title(tn)}`, '#/tenants', 'tenant');
+  for (const t of all('tasks').filter(t => !t.done)) add(t.due, t.title, '#/tasks', 'task', t.property ? propName(t.property) : '');
+  for (const v of all('viewings').filter(v => v.when && v.status === 'Booked')) add(v.when, `Viewing ${v.when.slice(11, 16)} – ${v.name} (${propName(v.property)})`, '#/viewings', 'viewing');
+  return ev;
+}
+function eventsBetween(from, to) {
+  const ev = collectEvents().filter(e => e.date >= from && e.date <= to);
+  for (const t of all('tenancies').filter(isLive)) for (const d of dueDates(t, to)) if (d >= from) ev.push({date:d, title:`Rent due ${money(t.rent).replace(/\.00$/, '')} – ${propName(t.property)}`, link:'#/tenancy/' + t.id, kind:'rent'});
+  return ev.sort((a, b) => a.date.localeCompare(b.date));
+}
+function agendaHTML(list) {
+  const T = todayStr();
+  return `<ul class="agenda">${list.map(e => `<li class="${e.date < T && e.kind !== 'rent' ? 'late' : ''}"><div class="d"><b>${+e.date.slice(8)}</b><span>${esc(parseD(e.date).toLocaleDateString('en-GB', {month:'short'}))}</span></div>${ico(KIND_ICON[e.kind] || 'calendar')}<a href="${e.link || '#/calendar'}">${esc(e.title)}</a></li>`).join('')}</ul>`;
+}
+const evChip = (e, T) => `<a class="ev${e.date < T && e.kind !== 'rent' ? ' late' : ''}" href="${e.link || '#/calendar'}" title="${esc(e.title)}">${ico(KIND_ICON[e.kind] || 'calendar')}<span>${esc(e.title)}</span></a>`;
+function pageCalendar(arg) {
+  const T = todayStr(), m = /^\d{4}-\d{2}$/.test(arg || '') ? arg : T.slice(0, 7);
+  const first = m + '-01', last = addDays(addMonths(first, 1), -1);
+  const start = addDays(first, -((parseD(first).getDay() + 6) % 7)), end = addDays(last, (7 - parseD(last).getDay()) % 7);
+  const ev = eventsBetween(start, end), by = {};
+  ev.forEach(e => (by[e.date] = by[e.date] || []).push(e));
+  let cells = '';
+  for (let d = start; d <= end; d = addDays(d, 1)) {
+    const list = by[d] || [];
+    cells += `<div class="day${d.slice(0, 7) !== m ? ' out' : ''}${d === T ? ' today' : ''}"><span class="num">${+d.slice(8)}</span>${list.slice(0, 3).map(e => evChip(e, T)).join('')}${list.length > 3 ? `<span class="more">+${list.length - 3} more</span>` : ''}</div>`;
+  }
+  const monthEv = ev.filter(e => e.date.startsWith(m));
+  return `<div class="phead"><h2>${esc(parseD(first).toLocaleDateString('en-GB', {month:'long', year:'numeric'}))}</h2>
+      <a class="btn" href="#/calendar/${addMonths(first, -1).slice(0, 7)}" aria-label="Previous month">${ico('chevL')}</a><a class="btn" href="#/calendar">Today</a><a class="btn" href="#/calendar/${addMonths(first, 1).slice(0, 7)}" aria-label="Next month">${ico('chevR')}</a>
+      <button data-act="ics">${ico('calendar')}Export</button></div>
+    <div class="cal">${['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map(d => `<div class="dow">${d}</div>`).join('')}${cells}</div>
+    <div class="card" style="margin-top:18px"><div class="chead"><h3>In ${esc(parseD(first).toLocaleDateString('en-GB', {month:'long'}))} <span class="count">(${monthEv.length})</span></h3></div>${monthEv.length ? agendaHTML(monthEv) : '<p class="empty">Nothing scheduled this month.</p>'}</div>`;
+}
+
+/* --- dashboard money --- */
+function rentThisMonth() {
+  const m = todayStr().slice(0, 7), endM = addDays(addMonths(m + '-01', 1), -1);
+  let due = 0;
+  for (const t of all('tenancies').filter(t => t.status !== 'Pipeline')) due += dueDates(t, endM).filter(d => d.startsWith(m)).length * (+t.rent || 0);
+  return {due, got: sum(all('payments').filter(p => (p.date || '').startsWith(m)), p => p.amount)};
+}
+// Income bars rise above the centre line, expenses hang below it: position (not colour) tells them apart.
+function cashflowHTML() {
+  const T = todayStr(), months = [];
+  for (let i = 11; i >= 0; i--) months.push(addMonths(T.slice(0, 8) + '01', -i).slice(0, 7));
+  const inc = {}, out = {}; months.forEach(m => { inc[m] = 0; out[m] = 0; });
+  for (const p of all('payments')) { const k = (p.date || '').slice(0, 7); if (k in inc) inc[k] += +p.amount || 0; }
+  for (const x of all('expenses')) { const k = (x.date || '').slice(0, 7); if (k in out) out[k] += +x.amount || 0; }
+  const max = Math.max(1, ...months.map(m => Math.max(inc[m], out[m])));
+  const W = 440, H = 214, mid = 104, sc = 78 / max, cw = W / 12, bw = Math.min(18, cw * .5);
+  const bar = (x, h, up) => {
+    if (h < .5) return ''; const r = Math.min(4, h, bw / 2), y0 = up ? mid - 1 : mid + 1, s = up ? -1 : 1;
+    return `M${x},${y0} v${s * (h - r)} q0,${s * r} ${r},${s * r} h${bw - 2 * r} q${r},0 ${r},${-s * r} v${-s * (h - r)} z`;
+  };
+  const cols = months.map((m, i) => {
+    const x = i * cw + (cw - bw) / 2, d = parseD(m + '-01');
+    const tip = [d.toLocaleDateString('en-GB', {month:'long', year:'numeric'}), 'Rent received ' + money(inc[m]), 'Expenses ' + money(out[m]), 'Net ' + money(inc[m] - out[m])].join('|');
+    return `<g class="col" data-tip="${esc(tip)}"><rect class="band" x="${i * cw + 1.5}" y="18" width="${cw - 3}" height="${H - 40}" rx="6"/><path class="bar-in" d="${bar(x, inc[m] * sc, true)}"/><path class="bar-out" d="${bar(x, out[m] * sc, false)}"/><text x="${i * cw + cw / 2}" y="${H - 4}" text-anchor="middle">${esc(d.toLocaleDateString('en-GB', {month:'short'}))}</text><rect class="hit" x="${i * cw}" y="0" width="${cw}" height="${H}"/></g>`;
+  }).join('');
+  const tIn = sum(months, m => inc[m]), tOut = sum(months, m => out[m]), r0 = n => money(n).replace(/\.\d\d$/, '');
+  return `<div class="chart" data-chart><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Rent received and expenses per month for the last 12 months. Full figures are on the Money page."><line class="axis" x1="0" x2="${W}" y1="${mid}" y2="${mid}"/>${cols}</svg><div class="ctip"></div></div>
+    <div class="legend"><span><i style="background:var(--ink)"></i>Rent received (above the line) ${r0(tIn)}</span><span><i style="background:var(--muted)"></i>Expenses (below) ${r0(tOut)}</span><span>Net <b style="color:var(--text)">${r0(tIn - tOut)}</b></span></div>`;
+}
+function chartTip(col) {
+  const ch = col.closest('[data-chart]'), tip = $('.ctip', ch), [h, ...rows] = col.dataset.tip.split('|');
+  $$('.col.on', ch).forEach(c => c.classList.remove('on')); col.classList.add('on');
+  tip.innerHTML = `<b>${esc(h)}</b><br>${rows.map(esc).join('<br>')}`;
+  const r = $('.hit', col).getBoundingClientRect(), cr = ch.getBoundingClientRect();
+  tip.style.left = Math.max(80, Math.min(cr.width - 80, r.left - cr.left + r.width / 2)) + 'px';
+  tip.classList.add('on');
+}
+document.addEventListener('pointerover', e => { const col = e.target.closest && e.target.closest('[data-chart] .col'); if (col) chartTip(col); });
+document.addEventListener('pointerout', e => {
+  const ch = e.target.closest && e.target.closest('[data-chart]');
+  if (ch && !ch.contains(e.relatedTarget)) { $('.ctip', ch).classList.remove('on'); $$('.col.on', ch).forEach(c => c.classList.remove('on')); }
+});
+
+/* --- "Let a property" step-by-step guide --- */
+let W = null;
+const WSTEPS = ['Property', 'Tenants', 'Rent & deposit', 'Safety & documents', 'Review'];
+const WDOCS = [['epc', 'EPC'], ['gas', 'Gas Safety Certificate'], ['eicr', 'EICR (electrical report)'], ['govinfo', 'Government information (How to Rent / information sheet)'], ['alarms', 'Smoke & CO alarms tested']];
+function openWizard(pid) {
+  if (!all('properties').length) { toast('Add a property first'); return openForm('properties'); }
+  const p = pid ? byId('properties', pid) : null;
+  W = {step: pid ? 1 : 0, property: pid || '', tenants: [], newT: [], startDate: '', rent: (p && p.targetRent) || '', frequency: 'Monthly', paymentMethod: 'Standing order', holdingDeposit: '', deposit: '', depositScheme: '', docs: {}};
+  renderWizard();
+}
+function renderWizard() {
+  const s = W.step, p = byId('properties', W.property);
+  let body = '';
+  if (s === 0) body = `<p class="muted" style="margin-top:0">Which property are you letting?</p><div class="pick">${all('properties').slice().sort(SCHEMAS.properties.sort).map(x => `<label><input type="radio" name="wp" value="${x.id}"${W.property === x.id ? ' checked' : ''}><b>${esc(x.name)}</b><small>${esc(addr(x))}</small>${occBadge(x)}</label>`).join('')}</div>`;
+  if (s === 1) body = `<p class="muted" style="margin-top:0">Who's moving into <b>${esc(p.name)}</b>? Tick existing tenants or add new ones.</p>
+    ${all('tenants').length ? `<div class="checks">${all('tenants').slice().sort(SCHEMAS.tenants.sort).map(t => `<label><input type="checkbox" name="wt" value="${t.id}"${W.tenants.includes(t.id) ? ' checked' : ''}> ${esc(SCHEMAS.tenants.title(t))}</label>`).join('')}</div>` : ''}
+    ${W.newT.length ? `<div class="checks">${W.newT.map((t, i) => `<label>${ico('check')} ${esc(t.firstName + ' ' + t.lastName)} <small class="muted">new</small> <a href="#" data-wdel="${i}" aria-label="Remove ${esc(t.firstName)}">×</a></label>`).join('')}</div>` : ''}
+    <h3 class="fsec">Add a new tenant</h3>
+    <div class="grid"><label class="field"><span>First name</span><input id="wfn" autocomplete="off"></label><label class="field"><span>Last name</span><input id="wln" autocomplete="off"></label>
+    <label class="field"><span>Phone</span><input id="wph" type="tel"></label><label class="field"><span>Email</span><input id="wem" type="email"></label></div>
+    <p><button type="button" id="waddT">${ico('plus')}Add tenant</button></p>`;
+  if (s === 2) {
+    const wr = +W.rent ? (+W.rent) * (PER_YEAR[W.frequency] || 12) / 52 : 0;
+    const opt = (list, v) => list.map(o => `<option${o === v ? ' selected' : ''}>${esc(o)}</option>`).join('');
+    body = `<div class="grid">
+      <label class="field"><span>Move-in date *</span><input type="date" id="wsd" value="${esc(W.startDate)}"></label>
+      <label class="field"><span>Rent *</span><input type="number" step="0.01" min="0" inputmode="decimal" id="wrent" value="${esc(W.rent)}"></label>
+      <label class="field"><span>Rent is paid</span><select id="wfreq">${opt(Object.keys(FREQ), W.frequency)}</select></label>
+      <label class="field"><span>Paid by</span><select id="wpm">${opt(['Standing order', 'Bank transfer', 'Universal Credit (direct)', 'Cash', 'Other'], W.paymentMethod)}</select></label>
+      <label class="field"><span>Holding deposit</span><input type="number" step="0.01" min="0" inputmode="decimal" id="whd" value="${esc(W.holdingDeposit)}"><small>${wr ? 'England limit: 1 week\'s rent = ' + money(wr) : 'Enter the rent to see the limit'}</small></label>
+      <label class="field"><span>Tenancy deposit</span><input type="number" step="0.01" min="0" inputmode="decimal" id="wdep" value="${esc(W.deposit)}"><small>${wr ? 'England limit: 5 weeks\' rent = ' + money(wr * 5) : ''}</small></label>
+      <label class="field wide"><span>Deposit scheme</span><select id="wds"><option value="">Choose later</option>${opt(normOpts(SCHEMAS.tenancies.fields.find(f => f.k === 'depositScheme')).map(o => o.v), W.depositScheme)}</select><small>Protect the deposit and serve the prescribed information within 30 days.</small></label></div>`;
+  }
+  if (s === 3) {
+    const rows = coreTypes(p).map(ct => { const c = latestCert(p.id, ct.v), [st, l, k] = certState(c), kk = st === 'missing' && !ct.req ? 'warn' : k;
+      return `<li>${badge(l, kk)}<span style="margin-right:auto">${esc(ct.l)}</span>${kk === 'ok' ? '' : `<button type="button" class="sm" data-wcert="${ct.v}">${c ? 'Renew' : 'Add'}</button>`}</li>`; }).join('');
+    const blockers = coreTypes(p).filter(ct => ct.req && certState(latestCert(p.id, ct.v))[2] === 'bad');
+    body = `<p class="muted" style="margin-top:0">Before move-in, make sure <b>${esc(p.name)}</b> is safe and legal to let.</p>
+      ${blockers.length ? `<div class="notice bad">${ico('alert')} Sort these out before the tenant moves in: ${blockers.map(b => esc(b.s || b.l)).join(', ')}.</div>` : `<div class="notice">${ico('check')} All required certificates are in date.</div>`}
+      <ul class="alerts">${rows}</ul>
+      <h3 class="fsec">Given to the tenant</h3><div class="checks">${WDOCS.filter(([k]) => k !== 'gas' || p.hasGas).map(([k, l]) => `<label><input type="checkbox" name="wdoc" value="${k}"${W.docs[k] ? ' checked' : ''}> ${esc(l)}</label>`).join('')}</div>`;
+  }
+  if (s === 4) {
+    const names = [...W.tenants.map(id => titleOf('tenants', id)), ...W.newT.map(t => t.firstName + ' ' + t.lastName)];
+    body = `<div class="kv"><div><span>Property</span>${esc(p.name)}</div><div><span>Tenants</span>${esc(names.join(', '))}</div><div><span>Move-in</span>${esc(fmtDate(W.startDate))}</div>
+      <div><span>Rent</span>${money(W.rent)} ${esc(W.frequency.toLowerCase())}</div><div><span>Deposit</span>${W.deposit ? money(W.deposit) : '—'}</div><div><span>Holding deposit</span>${W.holdingDeposit ? money(W.holdingDeposit) : '—'}</div>
+      <div><span>Deposit scheme</span>${esc(W.depositScheme || 'Choose later')}</div><div><span>Documents given</span>${Object.values(W.docs).filter(Boolean).length}</div></div>
+      <p class="notice" style="margin:18px 0 0">This creates the tenancy as <b>Pipeline</b> (agreed, not moved in yet). Its move-in checklist then tracks the rest: referencing, Right to Rent, deposit protection, inventory, meter readings and keys.</p>`;
+  }
+  showModal(`<div class="mhead"><h2>Let a property</h2><button type="button" class="x" data-act="closeModal" aria-label="Close">×</button></div>
+    <div class="small muted">Step ${s + 1} of ${WSTEPS.length} · ${WSTEPS[s]}</div><div class="steps">${WSTEPS.map((_, i) => `<i class="${i <= s ? 'on' : ''}"></i>`).join('')}</div>
+    <div id="wbody">${body}</div><p class="err" id="werr"></p>
+    <div class="mfoot">${s ? `<button type="button" id="wback">${ico('chevL')}Back</button>` : ''}<span class="sp"></span><button type="button" data-act="closeModal">Cancel</button><button type="button" class="primary" id="wnext">${s === WSTEPS.length - 1 ? `${ico('check')}Create tenancy` : `Next${ico('chevR')}`}</button></div>`);
+  $('#wnext').onclick = async () => {
+    wCollect(); if (W.step === 1 && $('#wfn').value.trim()) addWT();
+    const err = wValid(); if (err) { $('#werr').textContent = err; return; }
+    if (W.step < WSTEPS.length - 1) { W.step++; renderWizard(); } else await finishWizard();
+  };
+  if ($('#wback')) $('#wback').onclick = () => { wCollect(); W.step--; renderWizard(); };
+  if ($('#waddT')) $('#waddT').onclick = () => { wCollect(); if (addWT()) renderWizard(); else $('#werr').textContent = 'Enter a first and last name.'; };
+  $$('[data-wdel]').forEach(a => a.onclick = e => { e.preventDefault(); wCollect(); W.newT.splice(+a.dataset.wdel, 1); renderWizard(); });
+  $$('[data-wcert]').forEach(b => b.onclick = () => { wCollect(); openForm('certificates', {property: W.property, certType: b.dataset.wcert}, {after: () => renderWizard()}); });
+  ['wrent', 'wfreq'].forEach(id => { const el = $('#' + id); if (el) el.onchange = () => { wCollect(); renderWizard(); }; });
+}
+function wCollect() {
+  const v = id => { const el = $('#' + id); return el ? el.value.trim() : ''; };
+  if (W.step === 0) { const r = $('input[name=wp]:checked'); if (r) W.property = r.value; }
+  if (W.step === 1) W.tenants = $$('input[name=wt]:checked').map(i => i.value);
+  if (W.step === 2) Object.assign(W, {startDate: v('wsd'), rent: v('wrent'), frequency: v('wfreq') || 'Monthly', paymentMethod: v('wpm'), holdingDeposit: v('whd'), deposit: v('wdep'), depositScheme: v('wds')});
+  if (W.step === 3) { W.docs = {}; $$('input[name=wdoc]:checked').forEach(i => { W.docs[i.value] = true; }); }
+}
+function addWT() {
+  const fn = $('#wfn').value.trim(), ln = $('#wln').value.trim(); if (!fn || !ln) return false;
+  W.newT.push({firstName: fn, lastName: ln, phone: $('#wph').value.trim(), email: $('#wem').value.trim()}); return true;
+}
+function wValid() {
+  if (W.step === 0 && !W.property) return 'Choose a property.';
+  if (W.step === 1 && !W.tenants.length && !W.newT.length) return 'Add at least one tenant.';
+  if (W.step === 2 && (!W.startDate || !(+W.rent > 0))) return 'Enter the move-in date and the rent.';
+  return '';
+}
+async function finishWizard() {
+  const ids = [...W.tenants];
+  for (const t of W.newT) ids.push((await upsert('tenants', {...t, referencing: 'Not started'})).id);
+  const T = todayStr(), onboarding = {viewing: {done: true, date: T}};
+  for (const k of Object.keys(W.docs)) if (W.docs[k]) onboarding[k] = {done: true, date: T};
+  if (+W.holdingDeposit) onboarding.holding = {done: true, date: T};
+  const p = byId('properties', W.property);
+  const type = {England: 'Assured periodic tenancy (England)', Wales: 'Occupation contract (Wales)', Scotland: 'Private residential tenancy (Scotland)', 'Northern Ireland': 'Private tenancy (Northern Ireland)'}[p.nation] || '';
+  const num = x => x === '' ? '' : +x;
+  const t = await upsert('tenancies', {property: W.property, tenants: ids, status: 'Pipeline', type, startDate: W.startDate, rent: +W.rent, frequency: W.frequency, paymentMethod: W.paymentMethod, holdingDeposit: num(W.holdingDeposit), deposit: num(W.deposit), depositScheme: W.depositScheme, onboarding});
+  W = null; closeModal(); toast('Tenancy created. Next: the move-in checklist.', null, 4000);
+  location.hash = '#/tenancy/' + t.id;
+}
+
+/* --- quick search & commands (Ctrl+K) --- */
+function paletteItems() {
+  const it = [], A = (label, run, icon, hint = '', kw = '') => it.push({label, run, icon, hint, kw, group: 'Actions'});
+  A('Let a property', () => openWizard(), 'key', 'Step-by-step', 'new tenancy tenant move in');
+  A('Record rent received', () => openForm('payments', {date: todayStr()}), 'money', '', 'payment paid');
+  for (const e of ['viewings', 'maintenance', 'certificates', 'expenses', 'inspections', 'meterReadings', 'tasks', 'tenants', 'properties', 'utilities', 'contacts']) A('Add ' + SCHEMAS[e].one.toLowerCase(), () => openForm(e), ENT_ICON[e], '', 'new create ' + SCHEMAS[e].label);
+  A('Download backup', backup, 'download', '', 'save export');
+  A('Export calendar reminders', exportICS, 'calendar', '', 'ics');
+  A('Change theme', ACTIONS.theme, 'sun', '', 'dark light mode');
+  for (const [k, l] of NAV) if (l) it.push({label: l, run: () => { location.hash = '#/' + k; }, icon: k, hint: 'Page', kw: '', group: 'Go to'});
+  for (const p of all('properties')) it.push({label: p.name, hint: addr(p), kw: '', run: () => { location.hash = '#/property/' + p.id; }, icon: 'properties', group: 'Properties'});
+  for (const t of all('tenancies')) it.push({label: SCHEMAS.tenancies.title(t), hint: t.status || '', kw: 'tenancy', run: () => { location.hash = '#/tenancy/' + t.id; }, icon: 'tenancies', group: 'Tenancies'});
+  for (const t of all('tenants')) it.push({label: SCHEMAS.tenants.title(t), hint: t.phone || t.email || '', kw: (t.email || '') + ' ' + (t.phone || ''), run: () => openForm('tenants', t), icon: 'tenants', group: 'Tenants'});
+  for (const c of all('contacts')) it.push({label: SCHEMAS.contacts.title(c), hint: c.role || '', kw: c.phone || '', run: () => openForm('contacts', c), icon: 'contacts', group: 'Contacts'});
+  for (const r of all('maintenance').filter(isOpenRepair)) it.push({label: r.title, hint: propName(r.property), kw: 'repair', run: () => openForm('maintenance', r), icon: 'maintenance', group: 'Open repairs'});
+  return it;
+}
+function openPalette() {
+  if ($('#palette') || document.body.classList.contains('locked')) return;
+  const el = document.createElement('div'); el.id = 'palette';
+  el.innerHTML = `<div class="pal" role="dialog" aria-label="Search and commands"><input placeholder="Search properties, tenants, or type a command…" aria-label="Search" autocomplete="off"><ul role="listbox"></ul><div class="pal-foot"><span>↑↓ move</span><span>Enter open</span><span>Esc close</span></div></div>`;
+  document.body.appendChild(el);
+  const items = paletteItems(), input = $('input', el), ul = $('ul', el);
+  let shown = [], sel = 0;
+  const draw = () => {
+    const q = input.value.toLowerCase().trim(), toks = q.split(/\s+/).filter(Boolean);
+    shown = q ? items.filter(i => { const h = `${i.label} ${i.hint} ${i.kw} ${i.group}`.toLowerCase(); return toks.every(t => h.includes(t)); }).slice(0, 14)
+              : items.filter(i => i.group === 'Actions').slice(0, 5).concat(items.filter(i => i.group === 'Go to').slice(0, 8));
+    if (q) shown.push({label: `Search everything for “${input.value.trim()}”`, run: () => { location.hash = '#/search/' + encodeURIComponent(input.value.trim()); }, icon: 'inspections', hint: '', group: 'Search'});
+    sel = Math.max(0, Math.min(sel, shown.length - 1));
+    let g = '';
+    ul.innerHTML = shown.map((i, n) => (i.group !== g ? `<li class="grp">${esc(g = i.group)}</li>` : '') + `<li role="option" data-n="${n}" class="${n === sel ? 'sel' : ''}">${ico(i.icon)}<span>${esc(i.label)}</span>${i.hint ? `<small>${esc(i.hint)}</small>` : ''}</li>`).join('');
+    const s = $('li.sel', ul); if (s) s.scrollIntoView({block: 'nearest'});
+  };
+  const run = n => { const i = shown[n]; if (!i) return; closePalette(); i.run(); };
+  input.oninput = () => { sel = 0; draw(); };
+  input.onkeydown = e => {
+    if (e.key === 'ArrowDown') { sel = Math.min(sel + 1, shown.length - 1); draw(); e.preventDefault(); }
+    else if (e.key === 'ArrowUp') { sel = Math.max(sel - 1, 0); draw(); e.preventDefault(); }
+    else if (e.key === 'Enter') { e.preventDefault(); run(sel); }
+    else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closePalette(); }
+  };
+  ul.onclick = e => { const li = e.target.closest('li[data-n]'); if (li) run(+li.dataset.n); };
+  el.onclick = e => { if (e.target === el) closePalette(); };
+  draw(); input.focus();
+}
+function closePalette() { const p = $('#palette'); if (p) p.remove(); }
+document.addEventListener('keydown', e => {
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); $('#palette') ? closePalette() : openPalette(); }
+  else if (e.key === '/' && !e.target.closest('input,textarea,select,[contenteditable]') && $('#modal').classList.contains('hidden')) { e.preventDefault(); openPalette(); }
+});
+
+/* --- quick add sheet (the + button) --- */
+function openQuickAdd() {
+  const q = [['payments', 'Rent received'], ['viewings', 'Viewing'], ['maintenance', 'Repair'], ['certificates', 'Certificate'], ['expenses', 'Expense'], ['inspections', 'Inspection'], ['meterReadings', 'Meter reading'], ['tasks', 'Task'], ['tenants', 'Tenant'], ['properties', 'Property']];
+  showModal(`<div class="mhead"><h2>Add new</h2><button type="button" class="x" data-act="closeModal" aria-label="Close">×</button></div>
+    <div class="qgrid"><button type="button" class="feature" data-act="wizard">${ico('key')}<span><b>Let a property</b><br><small>Step-by-step: tenants, rent, deposit and safety checks</small></span></button>
+    ${q.map(([e, l]) => `<button type="button" data-qadd="${e}">${ico(ENT_ICON[e])}${esc(l)}</button>`).join('')}</div>`);
+  $$('[data-qadd]').forEach(b => b.onclick = () => openForm(b.dataset.qadd, b.dataset.qadd === 'payments' ? {date: todayStr()} : {}));
+}
+
 /* ================= Theme (Automatic / Light / Dark) ================= */
 const THEMES = {auto:['auto', 'Automatic (follows your device)'], light:['sun', 'Light'], dark:['moon', 'Dark']};
 const getTheme = () => { try { return localStorage.getItem('narly-theme') || 'auto'; } catch { return 'auto'; } };
@@ -1365,7 +1792,18 @@ const ACTIONS = {
   csv: el => exportCSV(el.dataset.e), csvYear: el => exportYearCSV(+el.dataset.y),
   edit: el => openForm(el.dataset.e, byId(el.dataset.e, el.dataset.id)),
   openFile: el => openFile(el.dataset.id),
-  delFile: async el => { if (!confirm('Remove this attachment?')) return; await deleteFile(el.dataset.id); const li = el.closest('li'); if (li && $('#modal:not(.hidden)')) li.remove(); else route(); },
+  delFile: async el => {
+    const id = el.dataset.id, meta = DB.data.filesIndex.find(f => f.id === id); if (!meta) return;
+    const refresh = () => { const l = $('#attList'); if (l && !$('#modal').classList.contains('hidden')) l.innerHTML = filesListHTML(meta.owner); else route(); };
+    DB.data.filesIndex = DB.data.filesIndex.filter(f => f.id !== id); await DB.save('filesIndex'); refresh();
+    let undone = false;
+    setTimeout(() => { if (!undone) DB.del('files', id); }, 7000);
+    toast('Attachment removed', async () => { undone = true; DB.data.filesIndex.push(meta); await DB.save('filesIndex'); refresh(); });
+  },
+  wizard: el => openWizard(el && el.dataset && el.dataset.prop),
+  palette: () => openPalette(),
+  quickAdd: () => openQuickAdd(),
+  more: () => $('#nav').classList.toggle('open'),
   setStatus: async el => { const t = byId('tenancies', el.dataset.id); const r = {...t, status:el.dataset.s};
     if (el.dataset.s === 'Notice given') { openForm('tenancies', r); setTimeout(() => { const f = $('#recForm [name=noticeBy]'); if (f) f.scrollIntoView({block:'center'}); }, 50); return; }
     if (el.dataset.s === 'Ended' && !r.endDate) r.endDate = r.noticeExpiry || todayStr();
@@ -1389,8 +1827,10 @@ document.addEventListener('change', async e => {
   }
   if (el.dataset.actChange === 'restore' && el.files[0]) { await restore(el.files[0]); el.value = ''; }
   if (el.dataset.actChange === 'uploadGeneral') { for (const f of el.files) await addFile('general', f); toast('Uploaded'); route(); }
+  if (el.dataset.actChange === 'cover' && el.files[0]) { await addFile(el.dataset.owner, el.files[0]); toast('Photo added'); route(); }
 });
 document.addEventListener('input', e => {
+  if (e.target.matches('[data-cardfilter]')) { const q = e.target.value.toLowerCase(); $$('.pcard').forEach(c => { c.style.display = c.textContent.toLowerCase().includes(q) ? '' : 'none'; }); }
   if (e.target.matches('[data-filter]')) { const q = e.target.value.toLowerCase(); const tb = e.target.parentElement.querySelector('tbody'); if (tb) $$('tr', tb).forEach(tr => tr.style.display = tr.textContent.toLowerCase().includes(q) ? '' : 'none'); }
 });
 document.addEventListener('submit', async e => {
@@ -1399,12 +1839,12 @@ document.addEventListener('submit', async e => {
 });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#modal').classList.contains('hidden')) closeModal(); });
 $('#menuBtn').onclick = () => $('#nav').classList.toggle('open');
-$('#globalSearch').addEventListener('keydown', e => { if (e.key === 'Enter') location.hash = '#/search/' + encodeURIComponent(e.target.value); });
+if (/Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent)) $('#kbdHint').textContent = '⌘ K';
 window.addEventListener('hashchange', route);
 
 $('#lockBtn').onclick = lockNow;
 applyTheme(getTheme());
-function startApp() { route(); startAutoLock(); }
+function startApp() { route(); startAutoLock(); cleanOrphanFiles(); }
 (async function init() {
   let auth;
   try { await DB.open(); auth = await DB.get('kv', 'auth'); if (!(auth && auth.enabled)) await DB.load(); }
